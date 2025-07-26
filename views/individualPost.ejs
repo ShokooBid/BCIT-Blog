@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.classless.min.css"
+    />
+    <link href="/css/style.css" rel="stylesheet" />
+    <title>Post</title>
+  </head>
+  <body>
+    <main>
+      <div class="authOptions">
+        <h1>View Post</h1>
+        <a role="button" href="/posts">Home</a>
+      </div>
+
+      <div>
+        <% if (post) { %>
+        <p><strong>Title:</strong> <%= post.title %></p>
+        <p><strong>Description:</strong> <%= post.description %></p>
+        <p><strong>Link:</strong> <%= post.link %></p>
+        <p><strong>Subgroup:</strong> <%= post.subgroup %></p>
+        <p><strong>Votes:</strong> <%= post.votes %></p>
+        <p><strong>Creator:</strong> <%= post.creatorName %></p>
+        <% if (user) { %> Vote
+
+        <div class="p-buttons">
+          <form action="/posts/vote/<%= post.id %>" method="POST">
+            <input type="hidden" name="value" value="1" />
+            <button type="submit">+</button>
+          </form>
+
+          <form action="/posts/vote/<%= post.id %>" method="POST">
+            <input type="hidden" name="value" value="-1" />
+            <button type="submit">−</button>
+          </form>
+        </div>
+
+        <div class="p-buttons">
+          <% if (user.id === post.creator) { %>
+          <form action="/posts/edit/<%= post.id %>" method="GET">
+            <button type="submit">Edit Post</button>
+          </form>
+
+          <form action="/posts/deleteconfirm/<%= post.id %>" method="GET">
+            <button id="showDeleteConfirm">Delete Post</button>
+          </form>
+
+          <% } %>
+        </div>
+
+        <% } %>
+        <h3>Comments</h3>
+        <% if (post.comments && post.comments.length > 0) { %>
+        <ul>
+          <% post.comments.forEach(comment => { %>
+          <li>
+            <strong><%= comment.creatorName %>:</strong>
+            <%= comment.description %>
+            <br />
+            <small><%= comment.timestamp.toLocaleString() %></small>
+          </li>
+          <% }) %>
+        </ul>
+        <% } else { %>
+        <p>No comments yet.</p>
+        <% } %>
+      </div>
+
+      <% if (user) { %>
+      <div class="comment-section">
+        <button id="commentButton" class="comment-button">Comment</button>
+
+        <form
+          id="commentForm"
+          action="/posts/comment-create/<%= post.id %>"
+          method="POST"
+          class="hidden comment-form"
+        >
+          <textarea
+            name="description"
+            rows="3"
+            cols="40"
+            placeholder="Write a comment..."
+            required
+          ></textarea>
+          <br />
+          <button type="submit">Submit</button>
+        </form>
+      </div>
+
+      <% } %> <% } %>
+    </main>
+    <script>
+      document
+        .getElementById("commentButton")
+        .addEventListener("click", function () {
+          document.getElementById("commentForm").style.display = "block";
+          this.style.display = "none";
+        });
+    </script>
+  </body>
+</html>
