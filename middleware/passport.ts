@@ -5,16 +5,17 @@ import {
   getUserById,
 } from "../controller/userController";
 
-// ⭐ TODO: Passport Types
 const localLogin = new LocalStrategy(
   {
     usernameField: "uname",
     passwordField: "password",
   },
-  async (uname: any, password: any, done: any) => {
-    // Check if user exists in databse
+  async (
+    uname: string,
+    password: string,
+    done: (error: any, user?: Express.User | false, info?: any) => void
+  ) => {
     const user = await getUserByEmailIdAndPassword(uname, password);
-    // console.log('passport 13: '+ user.uname);
     return user
       ? done(null, user)
       : done(null, false, {
@@ -22,6 +23,7 @@ const localLogin = new LocalStrategy(
         });
   }
 );
+
 
 passport.serializeUser(function (
   user: Express.User,
@@ -31,7 +33,7 @@ passport.serializeUser(function (
   done(null, user.id);
 });
 
-// ⭐ TODO: Passport Types
+
 passport.deserializeUser(async function (
   id: number,
   done: (err: any, id?: Express.User | null) => void
