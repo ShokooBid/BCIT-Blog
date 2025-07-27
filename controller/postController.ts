@@ -22,12 +22,15 @@ export function editPost(postId: number, changes: IPost) {
 export function deletePost(postId: number) {
   return postService.deletePost(postId);
 }
-export async function getPost(id: number) {
+export async function getPost(id: number, userId: number | undefined) {
   const post = await postService.getPost(id);
-  if (post) return decoratePost(post);
+  if (post) return decoratePost(post, userId);
   else return null;
 }
-async function decoratePost(post: IPost): Promise<DecoratedPost> {
+async function decoratePost(
+  post: IPost,
+  userId: number | undefined
+): Promise<DecoratedPost> {
   const user = await userService.getUser(post.creator);
   if (!post.id) throw new Error("Invalid Post");
 
@@ -42,11 +45,18 @@ async function decoratePost(post: IPost): Promise<DecoratedPost> {
   const votes = await voteService.getVotesForPost(post.id);
   const totalVotes = votes.reduce((sum, vote) => sum + vote.value, 0);
 
+  let userVote = 0;
+  if (userId) {
+    const vote = await voteService.getVote(userId, post.id);
+    if (vote) userVote = vote.value;
+  }
+
   const decoratePost: DecoratedPost = {
     ...post,
     creatorName: user?.uname || "",
     votes: totalVotes,
     comments: decoratedComments,
+    userVote: userVote,
   };
 
   return decoratePost;
@@ -54,10 +64,6 @@ async function decoratePost(post: IPost): Promise<DecoratedPost> {
 
 export async function addComment(comment: IComments): Promise<IComments> {
   return commentService.addComment(comment);
-}
-
-export async function addVote(vote: IVote) {
-  voteService.addVote(vote);
 }
 
 export async function getSubs() {

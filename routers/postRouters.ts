@@ -1,5 +1,7 @@
 import express, { Request, Response } from "express";
 import * as database from "../controller/postController";
+import * as voteController from "../controller/voteController";
+
 const router = express.Router();
 import { ensureAuthenticated } from "../middleware/checkAuth";
 import { IPost } from "../Interfaces/Post";
@@ -39,8 +41,11 @@ router.post(
 );
 
 router.get("/show/:postid", async (req: Request, res: Response) => {
+  let userId: number | undefined;
+  if (req.user) userId = req.user.id;
+
   const postId = parseInt(req.params.postid);
-  const decoratedPost = await database.getPost(postId);
+  const decoratedPost = await database.getPost(postId, userId);
   const user = req.user;
 
   res.render("individualPost", { post: decoratedPost, user });
@@ -50,8 +55,11 @@ router.get(
   "/edit/:postid",
   ensureAuthenticated,
   async (req: Request, res: Response) => {
+    let userId: number | undefined;
+    if (req.user) userId = req.user.id;
+
     const postId = parseInt(req.params.postid);
-    const post = await database.getPost(postId);
+    const post = await database.getPost(postId, userId);
 
     res.render("editPost", { post });
   }
@@ -78,10 +86,14 @@ router.post(
   }
 );
 
-router.get("/deleteconfirm/:postid", ensureAuthenticated, async (req: Request, res: Response) => {
-  const postId = parseInt(req.params.postid);
-  res.render("confirmDelete", { postId });
-});
+router.get(
+  "/deleteconfirm/:postid",
+  ensureAuthenticated,
+  async (req: Request, res: Response) => {
+    const postId = parseInt(req.params.postid);
+    res.render("confirmDelete", { postId });
+  }
+);
 
 router.post(
   "/delete/:postid",
@@ -121,17 +133,22 @@ router.post(
   async (req: Request, res: Response) => {
     if (!req.user) throw new Error("Invalid User");
 
-    const value = req.body.value;
+    const value = Number(req.body.value);
     const postId = parseInt(req.params.postid);
     const userId = req.user.id;
 
-    const vote: IVote = {
-      userId,
-      postId,
-      value: Number(value),
-    };
+    const existingVote = await voteController.getVote(userId, postId);
 
-    await database.addVote(vote);
+    if (existingVote) {
+      if (existingVote.value === value) {
+        await voteController.removeVote(userId, postId);
+      } else {
+        await voteController.updateVote({ userId, postId, value });
+      }
+    } else {
+      await voteController.addVote({ userId, postId, value });
+    }
+
     res.redirect("/posts/show/" + postId);
   }
 );

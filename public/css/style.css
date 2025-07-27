@@ -48,3 +48,9 @@
 .hidden {
   display: none;
 }
+
+.active-vote {
+  background-color: #3b82f6;
+  color: white;
+  font-weight: bold;
+}

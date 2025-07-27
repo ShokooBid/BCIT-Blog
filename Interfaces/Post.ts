@@ -14,6 +14,7 @@ export interface DecoratedPost extends IPost {
   creatorName: string;
   comments: Array<IComments & { creatorName: string }>;
   votes: number;
+  userVote: number;
 }
 
 export interface IPostFunctionality {

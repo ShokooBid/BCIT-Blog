@@ -16,4 +16,28 @@ export class MemoryVotes implements IVoteFunctionality {
   async getVotesForPost(postId: number): Promise<IVote[]> {
     return this.votes.filter((vote) => vote.postId === postId);
   }
+
+  async getVote(userId: number, postId: number): Promise<IVote> {
+    const result = this.votes.filter(
+      (vote) => vote.userId === userId && vote.postId === postId
+    );
+    return result[0];
+  }
+
+  async removeVote(userId: number, postId: number): Promise<void> {
+    this.votes = this.votes.filter(
+      (vote) => !(vote.userId === userId && vote.postId === postId)
+    );
+  }
+
+  async updateVote(vote: IVote): Promise<void> {
+    const index = this.votes.findIndex(
+      (v) => v.userId === vote.userId && v.postId === vote.postId
+    );
+    if (index !== -1) {
+      this.votes[index].value = vote.value;
+    } else {
+      this.votes.push(vote);
+    }
+  }
 }

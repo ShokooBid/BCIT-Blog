@@ -26,17 +26,28 @@
         <p><strong>Subgroup:</strong> <%= post.subgroup %></p>
         <p><strong>Votes:</strong> <%= post.votes %></p>
         <p><strong>Creator:</strong> <%= post.creatorName %></p>
-        <% if (user) { %> Vote
+        <% if (user) { %> Vote <% let userVoteValue =  Number(post.userVote); %>
+           
 
         <div class="p-buttons">
           <form action="/posts/vote/<%= post.id %>" method="POST">
             <input type="hidden" name="value" value="1" />
-            <button type="submit">+</button>
+            <button
+              type="submit"
+              class="<%= userVoteValue === 1 ? 'active-vote' : '' %>"
+            >
+              +
+            </button>
           </form>
 
           <form action="/posts/vote/<%= post.id %>" method="POST">
             <input type="hidden" name="value" value="-1" />
-            <button type="submit">−</button>
+            <button
+              type="submit"
+              class="<%= userVoteValue === -1 ? 'active-vote' : '' %>"
+            >
+              −
+            </button>
           </form>
         </div>
 
